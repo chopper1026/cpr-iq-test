@@ -1,27 +1,34 @@
 {
-  "detectorRevision": "6530eeea79bb3794bd7b0e9f1b1c180921c924b3",
+  "detectorRevision": "e305b9bee938135804541c45b03e3a5cfeac44b9",
   "hostCommit": "4fc8f836be0b2a580350634a7a99c69909ea4d88",
   "hostTag": "v3.59.0",
-  "packageSourceHash": "469085b5f91571ef95ef23cd74710387160b7163cfee7697f2a1a946875968d7",
+  "packageSourceHash": "fac3cbc833e93ad53f508435b949e1766633c1dd65a82f48e823431865384ada",
   "platforms": {
     "aarch64-apple-darwin": {
-      "asset": "cpr-iq-test.account-fingerprint-0.1.6-aarch64-apple-darwin.tar.gz",
-      "sha256": "30a90f454ea8f8250f1165e80ae872cea36dc7f9177c8975160118ac7ceb2b71"
+      "asset": "cpr-iq-test.account-fingerprint-0.1.7-aarch64-apple-darwin.tar.gz",
+      "sha256": "b00d7a2d1bf578137408fc0cb3087e5d776f043b812c143c3534188a3f6b6ac0"
     },
     "aarch64-unknown-linux-gnu": {
-      "asset": "cpr-iq-test.account-fingerprint-0.1.6-aarch64-unknown-linux-gnu.tar.gz",
+      "asset": "cpr-iq-test.account-fingerprint-0.1.7-aarch64-unknown-linux-gnu.tar.gz",
       "maxGlibc": "GLIBC_2.34",
-      "sha256": "ec71185b1aaeaca20f930007bbfae7e55337c097a1c1b75de59202531648b2c2"
+      "sha256": "bfa346bc47b381ffd94475e5ac7f888f073b7a192fc128773b34c21a5354b00e"
     },
     "x86_64-unknown-linux-gnu": {
-      "asset": "cpr-iq-test.account-fingerprint-0.1.6-x86_64-unknown-linux-gnu.tar.gz",
+      "asset": "cpr-iq-test.account-fingerprint-0.1.7-x86_64-unknown-linux-gnu.tar.gz",
       "maxGlibc": "GLIBC_2.34",
-      "sha256": "116b0e7d646ef5249b5e21551fa6b20eb14e9c3d615ece0c1593f05fceb57218"
+      "sha256": "f2259bb9006735140c993e2f615b44f63ecbdbd335fc98c9080026524e591a81"
     }
   },
   "pluginId": "cpr-iq-test.account-fingerprint",
-  "pluginVersion": "0.1.6",
+  "pluginVersion": "0.1.7",
+  "previousVersions": [
+    {
+      "detectorRevision": "6530eeea79bb3794bd7b0e9f1b1c180921c924b3",
+      "pluginVersion": "0.1.6",
+      "sourceCommit": "208f93967b028b19d63f7206e2bac8c647f65ab8"
+    }
+  ],
   "schemaVersion": 1,
   "sdkFingerprint": "7716b1cb7b6478212e9619e5934991e00434b3c8019253b51257241cde148c5a",
-  "sourceCommit": "208f93967b028b19d63f7206e2bac8c647f65ab8"
+  "sourceCommit": "6058272d34bb6e9698c044cc95e9cad264ea9215"
 }
