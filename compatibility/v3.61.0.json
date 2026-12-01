@@ -1,0 +1,27 @@
+{
+  "detectorRevision": "6060f691bd8190b71dbf5300bb80d6233fa82fca",
+  "hostCommit": "cad1a9245e0442e01be334aaa808964dee105133",
+  "hostTag": "v3.61.0",
+  "packageSourceHash": "4f30c3f51112cf935c99cf8328e6edd75794a09f532a2d0b370d9e7b12855892",
+  "platforms": {
+    "aarch64-apple-darwin": {
+      "asset": "cpr-iq-test.account-fingerprint-0.1.14-aarch64-apple-darwin.tar.gz",
+      "sha256": "60b7a6663cad7e490791617e64959843298aac197d028b7f177b97cd600ac680"
+    },
+    "aarch64-unknown-linux-gnu": {
+      "asset": "cpr-iq-test.account-fingerprint-0.1.14-aarch64-unknown-linux-gnu.tar.gz",
+      "maxGlibc": "GLIBC_2.34",
+      "sha256": "a37087a652147879ccce8094d66f2409b08ec7e97c5c204a4a7f24a9c3c4b13b"
+    },
+    "x86_64-unknown-linux-gnu": {
+      "asset": "cpr-iq-test.account-fingerprint-0.1.14-x86_64-unknown-linux-gnu.tar.gz",
+      "maxGlibc": "GLIBC_2.34",
+      "sha256": "e588ae4c1c57c3a07aa739dca6e4998ff259007652a30ce8a2f4682c15dde4d0"
+    }
+  },
+  "pluginId": "cpr-iq-test.account-fingerprint",
+  "pluginVersion": "0.1.14",
+  "schemaVersion": 1,
+  "sdkFingerprint": "7716b1cb7b6478212e9619e5934991e00434b3c8019253b51257241cde148c5a",
+  "sourceCommit": "6e1a5045b18912941c7264502a598b4554376b6b"
+}
