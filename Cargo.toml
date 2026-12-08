@@ -10,7 +10,7 @@ publish = false
 base64 = "0.22"
 flate2 = "1"
 gateway-plugin-sdk = { git = "https://github.com/zyycn/codex-proxy-rs.git", rev = "c394aa48e9cee5b2246928eeb7748fe2a14486cb", features = ["io"] }
-lmfpd = { git = "https://github.com/Ikaleio/lm-detector.git", rev = "aa45af3b51486be84e43c47a9c1dda806a1caf36" }
+lmfpd = { git = "https://github.com/Ikaleio/lm-detector.git", rev = "c5dcd1f9a037759b579efa98bde6c5e4cc73f4be" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
