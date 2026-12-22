@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Model the three release paths, then gate any remote mutation on all three platforms."""
+"""Model the three release paths, then gate any remote mutation on both Linux architectures."""
 
 import argparse
 import base64
@@ -69,7 +69,7 @@ def verify_old(plan, triple, work):
         changed_sdk = bool(plan["contract"]["sdkChangedFiles"]) or report.get("sdkFingerprint") != plan["contract"]["sdkFingerprint"]
         return label(plan, triple, "rebuild" if changed_sdk else "block", reason="prior-package-smoke-failed")
     return label(plan, triple, "reuse", pluginVersion=version, asset=name, sha256=digest,
-                 sourceCommit=report["sourceCommit"])
+                 sourceCommit=report["sourceCommit"], maxGlibc=saved.get("maxGlibc"))
 
 
 def inspect_glibc_versions(archive):
@@ -113,12 +113,11 @@ def build(plan, triple, work, output, manifest_only=False):
     if not smoke(plan, triple, work, package, baseline / filename("0.0.0", triple)):
         raise RuntimeError("Candidate failed install/management/state upgrade/restart smoke; release blocked")
     extra = {}
-    if triple.endswith("linux-gnu"):
-        glibc = inspect_glibc_versions(package)
-        if glibc:
-            extra["maxGlibc"] = glibc[-1]
-            extra["glibcVersions"] = glibc
-            print(f"Linux binary glibc requirements ({triple}): max={glibc[-1]} ({', '.join(glibc)})")
+    glibc = inspect_glibc_versions(package)
+    if glibc:
+        extra["maxGlibc"] = glibc[-1]
+        extra["glibcVersions"] = glibc
+        print(f"Linux binary glibc requirements ({triple}): max={glibc[-1]} ({', '.join(glibc)})")
     return label(plan, triple, "verified", pluginVersion=version, asset=package.name, sha256=file_sha(package),
                  **extra)
 
@@ -350,8 +349,12 @@ def publish(args):
         if new_ver < old_ver:
             raise ValueError("Refusing to downgrade an existing compatibility entry")
         if new_ver == old_ver:
+            recorded = old["platforms"].copy()
+            if route == "reuse":
+                # Older releases also shipped macOS. Only reverify Linux, leaving the ledger intact.
+                recorded.pop("aarch64-apple-darwin", None)
             if (
-                old["platforms"] != entry["platforms"]
+                recorded != entry["platforms"]
                 or old["pluginVersion"] != entry["pluginVersion"]
                 or old.get("sourceCommit") != entry["sourceCommit"]
             ):
@@ -400,8 +403,6 @@ def publish(args):
     elif os.environ.get("CPR_ENABLE_PUBLISH") != "true":
         raise ValueError("Remote publication is disabled")
     if old is not None and not superseding_ledger:
-        if old["platforms"] != entry["platforms"] or old["pluginVersion"] != entry["pluginVersion"]:
-            raise ValueError("Recorded verified packages changed")
         receipt["stage"] = "verified"
         receipt["note"] = "existing immutable compatibility entry verified"
         write_json(args.output / "publish-receipt.json", receipt)

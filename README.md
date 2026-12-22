@@ -6,7 +6,7 @@
 
 ## 安装与操作
 
-1. 确认宿主版本与目标平台一致并核对 `.tar.gz` 的 SHA-256。在宿主 **插件 → 安装（支持 GitHub 最新正式版 `chopper1026/cpr-iq-test` 或上传包）** 中安装包、确认信任并启用实例。插件运行在宿主的 `trustedProcess` 模式，并非沙箱；仅安装可信发布者的包。
+1. 新版仅提供 Linux x86_64 和 ARM64 安装包。确认宿主版本与目标平台一致并核对 `.tar.gz` 的 SHA-256。在宿主 **插件 → 安装（支持 GitHub 最新正式版 `chopper1026/cpr-iq-test` 或上传包）** 中安装包、确认信任并启用实例。插件运行在宿主的 `trustedProcess` 模式，并非沙箱；仅安装可信发布者的包。
 2. 打开 **账号指纹巡检** 管理页（复用 Codex Proxy `--z-*` 主题令牌与下拉框/开关/分段器/表格样式，自动随宿主浅色、暗黑与自定义皮肤同步）：
    - **账号状态** Tab 页：每 5 秒自动同步所有启用 OpenAI OAuth 账号（以及已有检测记录的已停用账号）的实时队列进度（检测中/排队中）与最近一次检测结论、Top-3 候选、自动停用备注状态及近期趋势，支持按状态/套餐筛选、一键发起单账号检测、查看账号历史记录与单条诊断日志。
    - **检测与巡检** Tab 页：
@@ -32,7 +32,7 @@
 
 ## 构建开发包
 
-需要 Git、Rust `1.99.1` 和 Python 3.12+。首次构建会下载并按 `data/detector.lock.json` 校验两份锁定数据，之后可追加 `--offline` 复用本地文件。插件运行时与离线评分不访问第三方检测服务。
+以下命令在 Linux x86_64 上执行。需要 Git、Rust `1.99.1` 和 Python 3.12+。首次构建会下载并按 `data/detector.lock.json` 校验两份锁定数据，之后可追加 `--offline` 复用本地文件。插件运行时与离线评分不访问第三方检测服务。
 
 ```bash
 mkdir -p .work
@@ -43,17 +43,17 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 python3 scripts/package.py \
   --host-source .work/host-source --host-tag v3.54.5 \
   --host-sha 45a4d580c7e1ac2b2c0308d72ae5018148f2516a \
-  --target aarch64-apple-darwin --version 0.1.0 --offline
+  --target x86_64-unknown-linux-gnu --version 0.1.0 --offline
 ```
 
-该命令调用指定宿主提交的 `cpr-plugin`，将本平台安装包与 `.sha256` 写入 `dist/`。Linux 对应平台为 `x86_64-unknown-linux-gnu` 或 `aarch64-unknown-linux-gnu`。隔离验证、正式版双上游自动跟版与回滚见 [验证、跟版与回滚](docs/release.md)。
+该命令调用指定宿主提交的 `cpr-plugin`，将本平台安装包与 `.sha256` 写入 `dist/`。在 Linux ARM64 上将 `--target` 改为 `aarch64-unknown-linux-gnu`。隔离验证、正式版双上游自动跟版与回滚见 [验证、跟版与回滚](docs/release.md)。
 
 ## 实现边界
 
 - `src/host.rs` 封装宿主回调、邮箱优先与凭据状态账号目录、原生模型与推理档位发现、绑定账号 Responses 流解析（支持推理模型稀疏 `content_index`）及私有状态 CAS；`src/service.rs` 提供管理路由（含 `GET /accounts/status` 实时状态、服务端筛选分页、待执行取消、诊断日志导出与定时日程）及维护调度。清单仅声明 `management v2` 和 `maintenance v1`。
 - `src/fingerprint.rs` 使用 `lmfpd` 生成探针并离线评分，支持参考库全量模型及合并标签别名匹配；数据锁任意文件 SHA-256 不匹配时不发送探针。
 - `src/domain.rs` 以单份宿主私有状态文档原子保存定时计划（支持固定间隔与每日固定时间）、队列与最近 30 天（最多 500 条）摘要历史，并兼容迁移 `v0.1.0-dev.*` 历史记录与设置。不保存探针正文、原始回复、OAuth Token 或 Client Key 明文；配额与切换影响见 [持久化与备份边界](docs/development/PERSISTENCE.md)。
-- `.github/workflows/follow-host.yml` 配合 `scripts/sync_upstreams.py` 负责自动跟踪 `codex-proxy-rs` 正式版与 `lm-detector`（`data/` 参考库与 `sdk/rust/`）更新、验证后同步锁定依赖、三平台构建与隔离宿主 smoke，并发布正式稳定版（`v0.1.x`）供 Codex Proxy 直接检查更新；**CI 无生产凭据，不自动安装或切换生产实例。**
+- `.github/workflows/follow-host.yml` 配合 `scripts/sync_upstreams.py` 负责自动跟踪 `codex-proxy-rs` 正式版与 `lm-detector`（`data/` 参考库与 `sdk/rust/`）更新、验证后同步锁定依赖、Linux 双架构构建与隔离宿主 smoke，并发布正式稳定版（`v0.1.x`）供 Codex Proxy 直接检查更新；**CI 无生产凭据，不自动安装或切换生产实例。**
 
 <!-- tidy:start -->
 ## 开发文档

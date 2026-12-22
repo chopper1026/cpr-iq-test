@@ -13,7 +13,11 @@ import tomllib
 
 from detector_assets import ROOT, bank_lock, fetch_assets
 
-TRIPLES = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-apple-darwin")
+HOST_PLATFORM = {
+    "x86_64-unknown-linux-gnu": "linux_amd64",
+    "aarch64-unknown-linux-gnu": "linux_arm64",
+}
+TRIPLES = tuple(HOST_PLATFORM)
 ID = "cpr-iq-test.account-fingerprint"
 
 

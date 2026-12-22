@@ -31,3 +31,4 @@
 - [docs/development/changes/20261126-fix-schedule-toggle-persistence.md](changes/20261126-fix-schedule-toggle-persistence.md)
 - [docs/development/changes/20261126-release-upload-retry.md](changes/20261126-release-upload-retry.md)
 - [docs/development/changes/20261126-ui-style-live-status-daily-schedule-stable-auto-update.md](changes/20261126-ui-style-live-status-daily-schedule-stable-auto-update.md)
+- [docs/development/changes/20261222-linux-only-release.md](changes/20261222-linux-only-release.md)

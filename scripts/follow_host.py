@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 
 from detector_assets import ROOT, bank_lock, file_sha
-from package import ID, TRIPLES, rust_channel
+from package import HOST_PLATFORM, ID, TRIPLES, rust_channel
 
 UPSTREAM = "zyycn/codex-proxy-rs"
 LM_UPSTREAM = "Ikaleio/lm-detector"
@@ -40,7 +40,6 @@ PACKAGE_SOURCE_DIRS = ("src", "web")
 SDK = pathlib.Path("backend/crates/gateway-plugin/sdk")
 RUNTIME = SDK.parent / "runtime"
 RELEASE_MANIFEST = pathlib.Path("plugins/official/plugin-release-manifest.json")
-HOST_PLATFORM = dict(zip(TRIPLES, ("linux_amd64", "linux_arm64", "darwin_arm64"), strict=True))
 STABLE = re.compile(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\Z")
 PRERELEASE = re.compile(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-dev\.([1-9]\d*)\Z")
 SHA = re.compile(r"[a-f0-9]{40}\Z")

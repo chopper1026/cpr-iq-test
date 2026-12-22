@@ -79,6 +79,9 @@ class FollowRelease(unittest.TestCase):
             packages.append(package)
         return paths, packages
 
+    def test_release_targets_are_linux_only(self):
+        self.assertEqual(set(TRIPLES), {"x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"})
+
     def test_existing_installation_continues_without_new_assets(self):
         reuse = [self.status(t, "reuse") for t in TRIPLES]
         self.assertEqual(classify(self.plan, reuse), "reuse")
@@ -101,7 +104,7 @@ class FollowRelease(unittest.TestCase):
 
     def test_blocked_host_or_version_mismatch_is_never_a_release(self):
         row = [self.status(t, "reuse") for t in TRIPLES]
-        row[2]["status"] = "block"
+        row[-1]["status"] = "block"
         self.assertEqual(classify(self.plan, row), "block")
         with self.assertRaisesRegex(ValueError, "Blocked route"):
             assemble(self.plan, row, "block", self.sha)
@@ -112,13 +115,17 @@ class FollowRelease(unittest.TestCase):
 
     def test_matrix_requires_all_platforms_from_same_host_commit(self):
         with tempfile.TemporaryDirectory() as scratch:
-            paths = [pathlib.Path(scratch) / f"{idx}.json" for idx in range(3)]
+            paths = [pathlib.Path(scratch) / f"{idx}.json" for idx in range(len(TRIPLES))]
             for p, t in zip(paths, TRIPLES, strict=True):
                 write_json(p, self.status(t, "reuse"))
-            self.assertEqual(len(rows_for(self.plan, paths)), 3)
+            self.assertEqual(len(rows_for(self.plan, paths)), len(TRIPLES))
             with self.assertRaises(ValueError):
-                rows_for(self.plan, paths[:2])
-            other = self.status(TRIPLES[2], "reuse")
+                rows_for(self.plan, paths[:-1])
+            retired = pathlib.Path(scratch) / "retired.json"
+            write_json(retired, self.status("aarch64-apple-darwin", "reuse"))
+            with self.assertRaisesRegex(ValueError, "Exactly one result"):
+                rows_for(self.plan, [*paths, retired])
+            other = self.status(TRIPLES[-1], "reuse")
             other["hostCommit"] = "f" * 40
             write_json(paths[-1], other)
             with self.assertRaisesRegex(ValueError, "Mixed host"):
@@ -137,13 +144,16 @@ class FollowRelease(unittest.TestCase):
         artifact_name = filename(self.default_version, triple)
         verification = {"pluginVersion": self.default_version,
                         "sourceCommit": self.sha, "sdkFingerprint": "ef",
-                        "platforms": {triple: {"asset": artifact_name, "sha256": "b" * 64}}}
+                        "platforms": {triple: {"asset": artifact_name, "sha256": "b" * 64, "maxGlibc": "GLIBC_2.34"},
+                                      "aarch64-apple-darwin": {}}}
         with (patch("release_gate.release_asset", return_value=pathlib.Path("fixture.tar.gz")),
               patch("release_gate.read_json", return_value=verification),
               patch("release_gate.file_sha", return_value="b" * 64),
               patch("release_gate.package_manifest", return_value=self.author),
               patch("release_gate.smoke", return_value=True) as run):
-            self.assertEqual(verify_old(self.plan, triple, pathlib.Path("dummy"))["status"], "reuse")
+            result = verify_old(self.plan, triple, pathlib.Path("dummy"))
+            self.assertEqual(result["status"], "reuse")
+            self.assertEqual(result["maxGlibc"], "GLIBC_2.34")
             run.assert_called_once()
             run.return_value = False
             self.assertEqual(verify_old(self.plan, triple, pathlib.Path("dummy"))["status"], "block")
@@ -184,16 +194,17 @@ class FollowRelease(unittest.TestCase):
                   patch.dict(os.environ, {"GITHUB_REPOSITORY": "example/plugin", "GITHUB_ACTIONS": "true",
                                           "CPR_ENABLE_PUBLISH": "true"})):
                 publish(paths)
-                self.assertEqual(run.call_count, 7)  # empty draft, 5 sequential uploads, then promote after remote digest check
+                self.assertEqual(run.call_count, len(packages) + 4)  # create, packages, two reports, promote
                 self.assertIn("create", run.call_args_list[0].args[0])
-                for call in run.call_args_list[1:6]:
+                for call in run.call_args_list[1:-1]:
                     self.assertIn("upload", call.args[0])
                     self.assertIn("--clobber", call.args[0])
-                self.assertIn("--draft=false", run.call_args_list[6].args[0])
+                self.assertIn("--draft=false", run.call_args_list[-1].args[0])
                 self.assertIn("compatibility/v3.54.6.json", write.call_args_list[-1].args[0])
                 receipt = read_json(paths.output / "publish-receipt.json")
                 self.assertEqual(receipt["stage"], "verified")
-                self.assertEqual(len(receipt["remoteAssets"]), 5)
+                self.assertEqual(set(receipt["remoteAssets"]),
+                                 {p.name for p in packages} | {"checksums.txt", "verification.json"})
                 run.reset_mock()
                 write.reset_mock()
                 packages[-1].write_text("changed")
@@ -230,7 +241,7 @@ class FollowRelease(unittest.TestCase):
                                           "CPR_ENABLE_PUBLISH": "true", "GITHUB_RUN_ID": "999"})):
                 with self.assertRaisesRegex(ValueError, "Remote asset SHA-256 mismatch"):
                     publish(paths)
-                self.assertEqual(run.call_count, 6)  # draft + 5 sequential uploads, never promoted draft to public
+                self.assertEqual(run.call_count, len(packages) + 3)  # draft and uploads only
                 self.assertTrue(all("edit" not in call.args[0] for call in run.call_args_list))
                 write.assert_not_called()
                 receipt = read_json(paths.output / "publish-receipt.json")
@@ -348,6 +359,33 @@ class FollowRelease(unittest.TestCase):
                 run.assert_not_called()
                 write.assert_called_once()
                 self.assertEqual((paths.output / "verification.json").read_text().count("prior-verified-detector"), 1)
+
+    def test_reverify_legacy_ledger_preserves_history_and_checks_both_linux_digests(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = pathlib.Path(scratch)
+            paths, _ = self.make_publish_fixture(root, route="reuse")
+            rows = [self.status(t, "reuse", maxGlibc="GLIBC_2.34") for t in TRIPLES]
+            write_json(paths.decision, {"route": "reuse", "results": rows})
+            old, _ = assemble(self.plan, rows, "reuse", self.sha)
+            old["platforms"]["aarch64-apple-darwin"] = {"sha256": "c" * 64}
+            prior = root / "prior.json"
+            write_json(prior, old)
+            with (patch("release_gate.ledger", return_value=old),
+                  patch("release_gate.release_asset", return_value=prior),
+                  patch("release_gate.git_write") as write,
+                  patch("release_gate.subprocess.run") as run,
+                  patch.dict(os.environ, {"GITHUB_REPOSITORY": "example/plugin", "GITHUB_ACTIONS": "true",
+                                          "CPR_ENABLE_PUBLISH": "true"})):
+                publish(paths)
+                self.assertEqual(set(read_json(paths.output / "verification.json")["platforms"]), set(TRIPLES))
+                self.assertEqual(old, read_json(prior))
+                for row in rows:
+                    with self.subTest(triple=row["triple"]), patch.dict(row, sha256="d" * 64):
+                        write_json(paths.decision, {"route": "reuse", "results": rows})
+                        with self.assertRaisesRegex(ValueError, "Refusing to replace"):
+                            publish(paths)
+                write.assert_not_called()
+                run.assert_not_called()
 
     def test_decide_short_circuits_without_old_outcomes_when_applicable(self):
         with tempfile.TemporaryDirectory() as scratch:
@@ -471,7 +509,7 @@ class FollowRelease(unittest.TestCase):
             for triple in TRIPLES:
                 cand = paths.input / triple / "candidate.json"
                 row = read_json(cand)
-                row["maxGlibc"] = "GLIBC_2.34" if triple.endswith("linux-gnu") else None
+                row["maxGlibc"] = "GLIBC_2.34"
                 write_json(cand, row)
             tag = "v0.1.0-dev.1"
             state = {"created": False}
@@ -500,12 +538,12 @@ class FollowRelease(unittest.TestCase):
                   patch.dict(os.environ, {"GITHUB_REPOSITORY": "example/plugin", "GITHUB_ACTIONS": "true"}, clear=False)):
                 os.environ.pop("CPR_ENABLE_PUBLISH", None)
                 publish(paths)
-                self.assertEqual(run.call_count, 7)
+                self.assertEqual(run.call_count, len(packages) + 4)
                 self.assertIn("--prerelease", run.call_args_list[0].args[0])
-                for call in run.call_args_list[1:6]:
+                for call in run.call_args_list[1:-1]:
                     self.assertIn("upload", call.args[0])
                     self.assertIn("--clobber", call.args[0])
-                self.assertIn("--latest=false", run.call_args_list[6].args[0])
+                self.assertIn("--latest=false", run.call_args_list[-1].args[0])
                 write.assert_not_called()  # prerelease never mutates cpr-compatibility
                 receipt = read_json(paths.output / "publish-receipt.json")
                 self.assertTrue(receipt["prerelease"])
@@ -570,7 +608,7 @@ class FollowRelease(unittest.TestCase):
                   patch.dict(os.environ, {"GITHUB_REPOSITORY": "example/plugin", "GITHUB_ACTIONS": "true"})):
                 publish(paths)
                 self.assertEqual(state["create_calls"], 2)  # stopped via check_done without 3rd create
-                self.assertEqual(len(state["uploaded"]), 5)
+                self.assertEqual(len(state["uploaded"]), len(packages) + 2)
                 self.assertEqual(sleep_mock.call_count, 3)  # 1 create + 1 upload + 1 edit retry
                 receipt = read_json(paths.output / "publish-receipt.json")
                 self.assertEqual(receipt["stage"], "verified")
