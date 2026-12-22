@@ -1,26 +1,26 @@
 {
-  "detectorRevision": "32eb2a4ab5052ee648ec32db6a07c2b5c35c7a11",
+  "detectorRevision": "567fb2bf8c381a30f5871a7311babc1530cb7492",
   "hostCommit": "886aff35b546ec9e4a405ce9611882ebeb0b2c40",
   "hostTag": "v3.67.0",
-  "packageSourceHash": "2dd209cd8bad63dbab42780acd5ad90f7f7305bf291b1595f006aa29b1d6ab17",
+  "packageSourceHash": "574bdbc904b36f824cafdaff48831280a1f26090ce48f069c1d4ee8cdbe48b10",
   "platforms": {
     "aarch64-apple-darwin": {
-      "asset": "cpr-iq-test.account-fingerprint-0.1.34-aarch64-apple-darwin.tar.gz",
-      "sha256": "6eacb937074c19f3580b0dabcbff3ee119c343c8e5c644707d05929f351be431"
+      "asset": "cpr-iq-test.account-fingerprint-0.1.35-aarch64-apple-darwin.tar.gz",
+      "sha256": "bf4d53c0cc19c010f1643a1e908b41d574c3d59fb0a12fdc12a83bddfc16ffa8"
     },
     "aarch64-unknown-linux-gnu": {
-      "asset": "cpr-iq-test.account-fingerprint-0.1.34-aarch64-unknown-linux-gnu.tar.gz",
+      "asset": "cpr-iq-test.account-fingerprint-0.1.35-aarch64-unknown-linux-gnu.tar.gz",
       "maxGlibc": "GLIBC_2.34",
-      "sha256": "af708b774e06b938f24ef4e272a419774d66778b7bfc0caeacb5ec60c2d10180"
+      "sha256": "96049f9411c40fa1266937ea5162de60ac5fb2a017499a55013f8cbfb59a1b0d"
     },
     "x86_64-unknown-linux-gnu": {
-      "asset": "cpr-iq-test.account-fingerprint-0.1.34-x86_64-unknown-linux-gnu.tar.gz",
+      "asset": "cpr-iq-test.account-fingerprint-0.1.35-x86_64-unknown-linux-gnu.tar.gz",
       "maxGlibc": "GLIBC_2.34",
-      "sha256": "8d3720455047bb1280444f467b4ee9169816eb32c18791f2e4825a41cf1df077"
+      "sha256": "c8650d5d7ba85bd934f7f46423b896b2c4b0edb7e0e2135858f6c5172ab2a1bb"
     }
   },
   "pluginId": "cpr-iq-test.account-fingerprint",
-  "pluginVersion": "0.1.34",
+  "pluginVersion": "0.1.35",
   "previousVersions": [
     {
       "detectorRevision": "c8bf37e31ed0969fd53d214616954ab22fd6c92c",
@@ -41,9 +41,14 @@
       "detectorRevision": "99582c2f9503f04d50bfad652bb4c047406bbcb4",
       "pluginVersion": "0.1.33",
       "sourceCommit": "60bf1e8aec750e655b05d251d3f56c4563ebc3e0"
+    },
+    {
+      "detectorRevision": "32eb2a4ab5052ee648ec32db6a07c2b5c35c7a11",
+      "pluginVersion": "0.1.34",
+      "sourceCommit": "4ceaa9f771e97e6f31121d9b7cd9445bdb455e21"
     }
   ],
   "schemaVersion": 1,
   "sdkFingerprint": "b30b4871fe8c6d5edf871cebcc1a03676e601163519baf52097b213fd3a43087",
-  "sourceCommit": "4ceaa9f771e97e6f31121d9b7cd9445bdb455e21"
+  "sourceCommit": "31b4d70b06b873a3cdd66245b7a108f9604b508e"
 }
