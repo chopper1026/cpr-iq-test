@@ -1,0 +1,23 @@
+{
+  "detectorRevision": "567fb2bf8c381a30f5871a7311babc1530cb7492",
+  "hostCommit": "4ed77ee960b99739f518828bd6711b55433b15f8",
+  "hostTag": "v3.68.1",
+  "packageSourceHash": "42bfee1b2d7c036406007ea44d55894d1dc669c720a78baf6df814f9127cece9",
+  "platforms": {
+    "aarch64-unknown-linux-gnu": {
+      "asset": "cpr-iq-test.account-fingerprint-0.1.36-aarch64-unknown-linux-gnu.tar.gz",
+      "maxGlibc": "GLIBC_2.34",
+      "sha256": "f4e845e8c11aed9fc9e555c6f0b5e71ba6524199c0d88d391eba7ac7a588cb4a"
+    },
+    "x86_64-unknown-linux-gnu": {
+      "asset": "cpr-iq-test.account-fingerprint-0.1.36-x86_64-unknown-linux-gnu.tar.gz",
+      "maxGlibc": "GLIBC_2.34",
+      "sha256": "31d9804aa873b338fafd748fa85c1fbb37cc734250e30a10961804fcda0746e9"
+    }
+  },
+  "pluginId": "cpr-iq-test.account-fingerprint",
+  "pluginVersion": "0.1.36",
+  "schemaVersion": 1,
+  "sdkFingerprint": "553ea02f8028767895519b94145bd0b8eafde6a49e424c5dc2a2249500ba348f",
+  "sourceCommit": "8a2ed536352ef67cca615bd28d579c2f04afe4dd"
+}
