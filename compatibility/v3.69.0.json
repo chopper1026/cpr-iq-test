@@ -1,30 +1,35 @@
 {
-  "detectorRevision": "d9c98a63a2602aa4c079b7cc7db209dab182ecf0",
+  "detectorRevision": "10d6bf291a03424066f7e6fa6854f51d58600371",
   "hostCommit": "3f2c02fc5a213060ff8fb18527b1d1242b3cde1c",
   "hostTag": "v3.69.0",
-  "packageSourceHash": "21534c6624cc5019104fb71fbede9e440b196c90dc858e9031352918858fe044",
+  "packageSourceHash": "f954458a4945f0b5f8086fa478f06959218cb7376f26ee2fb34f1afa884531f4",
   "platforms": {
     "aarch64-unknown-linux-gnu": {
-      "asset": "cpr-iq-test.account-fingerprint-0.1.38-aarch64-unknown-linux-gnu.tar.gz",
+      "asset": "cpr-iq-test.account-fingerprint-0.1.39-aarch64-unknown-linux-gnu.tar.gz",
       "maxGlibc": "GLIBC_2.34",
-      "sha256": "a74b8c5d4970a0a4c61a1be78ef334923e278efa905d1a6c2f969cc5227ff05c"
+      "sha256": "074a33a1f3fd13d51e044b987b05b9612236e6685cc8fba2b20ffe676985c10b"
     },
     "x86_64-unknown-linux-gnu": {
-      "asset": "cpr-iq-test.account-fingerprint-0.1.38-x86_64-unknown-linux-gnu.tar.gz",
+      "asset": "cpr-iq-test.account-fingerprint-0.1.39-x86_64-unknown-linux-gnu.tar.gz",
       "maxGlibc": "GLIBC_2.34",
-      "sha256": "989ec9761fe7a92d7b98d75ec713fb9640b69cdb196ecde4ac22328f5bf37006"
+      "sha256": "8fef7b8d7bad046225565d6daaf464153b0188e29d0aaddf6f5943ace1a87f01"
     }
   },
   "pluginId": "cpr-iq-test.account-fingerprint",
-  "pluginVersion": "0.1.38",
+  "pluginVersion": "0.1.39",
   "previousVersions": [
     {
       "detectorRevision": "567fb2bf8c381a30f5871a7311babc1530cb7492",
       "pluginVersion": "0.1.37",
       "sourceCommit": "0489742f125d8037b7cffa10b4964645078e1796"
+    },
+    {
+      "detectorRevision": "d9c98a63a2602aa4c079b7cc7db209dab182ecf0",
+      "pluginVersion": "0.1.38",
+      "sourceCommit": "1a5c92fb954cfe2fa111cbafb37f49f7a060d255"
     }
   ],
   "schemaVersion": 1,
   "sdkFingerprint": "a007dc8f8d3c1515ff3b1932f3cd9eecf749139d3e197942f348fa579f84a927",
-  "sourceCommit": "1a5c92fb954cfe2fa111cbafb37f49f7a060d255"
+  "sourceCommit": "2ab2935cbb1488bea6d7fa1622e697c5afd0b953"
 }
