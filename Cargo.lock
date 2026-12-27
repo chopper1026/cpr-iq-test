@@ -376,7 +376,7 @@ checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
 [[package]]
 name = "lmfpd"
 version = "0.4.0"
-source = "git+https://github.com/Ikaleio/lm-detector.git?rev=d9c98a63a2602aa4c079b7cc7db209dab182ecf0#d9c98a63a2602aa4c079b7cc7db209dab182ecf0"
+source = "git+https://github.com/Ikaleio/lm-detector.git?rev=10d6bf291a03424066f7e6fa6854f51d58600371#10d6bf291a03424066f7e6fa6854f51d58600371"
 dependencies = [
  "getrandom 0.4.3",
  "regex",
