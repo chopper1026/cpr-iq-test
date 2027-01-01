@@ -1,23 +1,30 @@
 {
-  "detectorRevision": "e3471e071e1ae6ba4d73625c12ac9ed60387ce4a",
+  "detectorRevision": "a83878c97a1f4a99168e02ad1b4f760ea99dde1e",
   "hostCommit": "8f13e01dc723aa819475e921c8bc2655e00089af",
   "hostTag": "v3.71.0",
-  "packageSourceHash": "dbaacdd98a0ca37292113481f64b9d4a300837683b36ba6b2ac34cafae7d7613",
+  "packageSourceHash": "8565950261fece9b3752ec48e3f44bbcdf05d5aaf37b04f11f3130514b1a28b8",
   "platforms": {
     "aarch64-unknown-linux-gnu": {
-      "asset": "cpr-iq-test.account-fingerprint-0.1.42-aarch64-unknown-linux-gnu.tar.gz",
+      "asset": "cpr-iq-test.account-fingerprint-0.1.43-aarch64-unknown-linux-gnu.tar.gz",
       "maxGlibc": "GLIBC_2.34",
-      "sha256": "f632033a0360e6674a8143bf5bcc70dc0ce8aa1da82a0f848ffa7a56a3ed1cdd"
+      "sha256": "42072a652b8be9731c949512b9f1afb9c38e504070bc67f2220ae97b50ad62e1"
     },
     "x86_64-unknown-linux-gnu": {
-      "asset": "cpr-iq-test.account-fingerprint-0.1.42-x86_64-unknown-linux-gnu.tar.gz",
+      "asset": "cpr-iq-test.account-fingerprint-0.1.43-x86_64-unknown-linux-gnu.tar.gz",
       "maxGlibc": "GLIBC_2.34",
-      "sha256": "82541d3bae2794c29a12fe33970dddd11715f8cacda0837dc297b13cbd10d4b9"
+      "sha256": "c707131d2b45b041da6b37d6b54a08c8be59d08e4335facd17084499349bb3fb"
     }
   },
   "pluginId": "cpr-iq-test.account-fingerprint",
-  "pluginVersion": "0.1.42",
+  "pluginVersion": "0.1.43",
+  "previousVersions": [
+    {
+      "detectorRevision": "e3471e071e1ae6ba4d73625c12ac9ed60387ce4a",
+      "pluginVersion": "0.1.42",
+      "sourceCommit": "76b9d1c44a144b6e6ac5ac408c034f7e272c5070"
+    }
+  ],
   "schemaVersion": 1,
   "sdkFingerprint": "2fff59decacb90885f5018a0b4ceb1a3ebb459a32ca420b398619fc18a8fe9ee",
-  "sourceCommit": "76b9d1c44a144b6e6ac5ac408c034f7e272c5070"
+  "sourceCommit": "c14ce8fea65bff08cb5f81f8e789704153595f8d"
 }
