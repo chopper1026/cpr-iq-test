@@ -64,7 +64,8 @@
       ".tidy.json",
       "plugin.json",
       "data/detector.lock.json",
-      "tests/known_other.json"
+      "tests/known_other.json",
+      "tests/reference_replay.json"
     ],
     "toml": [
       "Cargo.toml",
@@ -142,6 +143,10 @@
       {
         "document": "docs/release.md",
         "target": "tests/known_other.json"
+      },
+      {
+        "document": "docs/release.md",
+        "target": "tests/reference_replay.json"
       },
       {
         "document": "docs/release.md",

@@ -1,14 +1,14 @@
 {
   "repository": "Ikaleio/lm-detector",
-  "revision": "e3471e071e1ae6ba4d73625c12ac9ed60387ce4a",
+  "revision": "a83878c97a1f4a99168e02ad1b4f760ea99dde1e",
   "files": {
     "unified_bank.json": {
       "bytes": 23009403,
       "sha256": "25029b7342d9236babfe37312906c0eb3a56eee93d4d52c3dda695149c5a70b6"
     },
     "shared_detector.bin": {
-      "bytes": 13450440,
-      "sha256": "8e451f3bc4b613892b132ce8dfdff5656d198fc3b1dd89de3c6964ab72e3496f"
+      "bytes": 13534432,
+      "sha256": "b0c1e55c6c35c8679cc2ce88d5804b407b60af3dc7d1fd2934269705dc89eb47"
     }
   }
 }

@@ -255,14 +255,23 @@ fn test_data_dir() -> std::path::PathBuf {
 mod tests {
     use super::*;
 
-    #[test]
-    fn bank_loads_offline_checks_assets_matches_aliases_and_generates_independent_challenges() {
-        let directory = test_data_dir();
-        let bank = Fingerprint::load(&directory).ok();
+    #[derive(Deserialize)]
+    struct Fixture {
+        label: String,
+        rounds: [[Output; PROBES_PER_ROUND as usize]; 2],
+    }
+
+    fn test_bank() -> Option<Fingerprint> {
+        let bank = Fingerprint::load(&test_data_dir()).ok();
         if std::env::var_os("CPR_REQUIRE_BANK").is_some() {
             assert!(bank.is_some(), "locked pair must work offline");
         }
-        if let Some(bank) = bank {
+        bank
+    }
+
+    #[test]
+    fn bank_loads_offline_checks_assets_matches_aliases_and_generates_independent_challenges() {
+        if let Some(bank) = test_bank() {
             let a = bank.challenges().unwrap();
             let b = bank.challenges().unwrap();
             assert!(!a.iter().any(|x| b.iter().any(|y| x.id == y.id)));
@@ -294,37 +303,55 @@ mod tests {
         }
         assert!(Fingerprint::load(Path::new("does-not-exist")).is_err());
     }
-}
 
-#[cfg(test)]
-#[test]
-fn a_known_different_label_repeats_with_independent_upstream_replies() {
-    use crate::domain::{self, Decision as VerdictDecision, Verdict};
-    let Ok(bank) = Fingerprint::load(&test_data_dir()) else {
-        assert!(
-            std::env::var_os("CPR_REQUIRE_BANK").is_none(),
-            "detector data required"
-        );
-        return;
-    };
-    #[derive(Deserialize)]
-    struct Fixture {
-        label: String,
-        rounds: Vec<Vec<Output>>,
+    #[test]
+    fn a_known_different_label_repeats_with_independent_upstream_replies() {
+        use crate::domain::{self, Decision as VerdictDecision, Verdict};
+        let Some(bank) = test_bank() else { return };
+        let fixture: Fixture =
+            serde_json::from_str(include_str!("../tests/known_other.json")).unwrap();
+        let distinct: BTreeSet<_> = fixture.rounds.iter().flatten().map(|o| &o.text).collect();
+        assert_eq!(distinct.len(), 2 * PROBES_PER_ROUND as usize);
+
+        let [first, second] = fixture.rounds.map(|outputs| {
+            let (result, trace) = bank.rank_with_trace(&outputs, "one-bank".into());
+            let round = result.unwrap_or_else(|reason| panic!("holdout: {reason:?} {trace:?}"));
+            assert_eq!(round.ranking.candidates[0].id, fixture.label);
+            assert!(round.ranking.candidates[0].probability_bps.is_some());
+            round
+        });
+        let expected = Some("claude-opus-4.8");
+        let VerdictDecision::Confirm(first) = domain::decide(expected, None, first) else {
+            panic!("expected an independent retest")
+        };
+        let VerdictDecision::Finish(result) = domain::decide(expected, Some(&first), second) else {
+            panic!("expected a final verdict")
+        };
+        assert_eq!(result.verdict, Verdict::Suspect);
     }
-    let fixture: Fixture = serde_json::from_str(include_str!("../tests/known_other.json")).unwrap();
-    let first = bank.rank(&fixture.rounds[0], "one-bank".into()).unwrap();
-    let second = bank.rank(&fixture.rounds[1], "one-bank".into()).unwrap();
-    assert_eq!(first.ranking.candidates[0].id, fixture.label);
-    assert_eq!(second.ranking.candidates[0].id, fixture.label);
-    assert!(first.ranking.candidates[0].probability_bps.is_some());
-    // Frozen upstream reference fixture verifying 2-round Suspect decision pipeline.
-    let expected = Some("claude-opus-4.8");
-    let VerdictDecision::Confirm(first) = domain::decide(expected, None, first) else {
-        panic!()
-    };
-    let VerdictDecision::Finish(result) = domain::decide(expected, Some(&first), second) else {
-        panic!()
-    };
-    assert_eq!(result.verdict, Verdict::Suspect);
+
+    #[test]
+    fn exact_reference_replays_cannot_supply_a_scored_round() {
+        let Some(bank) = test_bank() else { return };
+        let fixture: Fixture =
+            serde_json::from_str(include_str!("../tests/reference_replay.json")).unwrap();
+        for outputs in fixture.rounds {
+            let analysis = bank.detector.analyze(&outputs, true).unwrap();
+            assert_eq!(analysis.decision, Decision::Scored);
+            assert_eq!(analysis.used_outputs, outputs.len());
+            assert_eq!(analysis.evidence.method, "exact-replay");
+            assert_eq!(analysis.probability_status, ProbabilityStatus::Unavailable);
+            let matches = &analysis.replay.as_ref().unwrap().references;
+            assert_eq!(matches.len(), outputs.len());
+            assert!(
+                matches
+                    .iter()
+                    .all(|m| m.edits == 0 && m.model == fixture.label)
+            );
+            assert_eq!(
+                summarize(analysis, "one-bank".into(), &bank.revision),
+                Err(Reason::NotScorable)
+            );
+        }
+    }
 }
